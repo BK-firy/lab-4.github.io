@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>精品图书展示</title>
+    <style>
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 导航栏 */
+        header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 25px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: #f1c40f;
+        }
+        
+        /* 英雄区域 */
+        .hero {
+            background: url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80') no-repeat center center;
+            background-size: cover;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 50px;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            color: white;
+            max-width: 800px;
+            padding: 0 20px;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: #f1c40f;
+            color: #2c3e50;
+            padding: 12px 30px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: #f39c12;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* 图书展示 */
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .section-title p {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 70px;
+        }
+        
+        .book-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .book-cover {
+            height: 380px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .book-card:hover .book-cover img {
+            transform: scale(1.05);
+        }
+        
+        .book-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .book-info {
+            padding: 25px;
+        }
+        
+        .book-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .book-author {
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+        
+        .book-description {
+            color: #555;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .book-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .book-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #e74c3c;
+        }
+        
+        .add-to-cart {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .add-to-cart:hover {
+            background: #2980b9;
+        }
+        
+        /* 特色区域 */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 70px;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: #3498db;
+            margin-bottom: 20px;
+        }
+        
+        .feature-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .feature-description {
+            color: #7f8c8d;
+            font-size: 0.95rem;
+        }
+        
+        /* 页脚 */
+        footer {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 50px 0 20px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-column h3 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #3498db;
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-column a {
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-column a:hover {
+            color: #3498db;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #34495e;
+            color: #95a5a6;
+            font-size: 0.9rem;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+            }
+            
+            .logo {
+                margin-bottom: 15px;
+            }
+            
+            .nav-links {
+                margin-top: 15px;
+            }
+            
+            .nav-links li {
+                margin-left: 15px;
+                margin-right: 15px;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .section-title h2 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">精品书苑</div>
+            <ul class="nav-links">
+                <li><a href="#">首页</a></li>
+                <li><a href="#">图书分类</a></li>
+                <li><a href="#">畅销榜单</a></li>
+                <li><a href="#">新书推荐</a></li>
+                <li><a href="#">关于我们</a></li>
+            </ul>
+        </div>
+    </header>
+    
+    <!-- 英雄区域 -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>探索知识的海洋</h1>
+            <p>精选上万本优质图书，涵盖各个领域，满足您的阅读需求</p>
+            <a href="#" class="btn">立即探索</a>
+        </div>
+    </section>
+    
+    <div class="container">
+        <!-- 新书推荐 -->
+        <section>
+            <div class="section-title">
+                <h2>新书推荐</h2>
+                <p>最新上架的精品图书，为您带来前沿知识与阅读体验</p>
+            </div>
+            
+            <div class="books-grid">
+                <!-- 图书1 -->
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Web开发实战">
+                        <span class="book-badge">新书</span>
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-title">Web开发实战</h3>
+                        <p class="book-author">作者: 张明</p>
+                        <p class="book-description">全面讲解现代Web开发技术，涵盖HTML5、CSS3、JavaScript等前沿技术。</p>
+                        <div class="book-footer">
+                            <span class="book-price">¥45.90</span>
+                            <button class="add-to-cart">加入购物车</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 图书2 -->
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="https://images.unsplash.com/photo-1541963463532-d68292c34b19?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="JavaScript高级编程">
+                        <span class="book-badge">畅销</span>
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-title">JavaScript高级编程</h3>
+                        <p class="book-author">作者: 李华</p>
+                        <p class="book-description">深入讲解JavaScript核心概念与高级技巧，适合有一定基础的开发者。</p>
+                        <div class="book-footer">
+                            <span class="book-price">¥68.50</span>
+                            <button class="add-to-cart">加入购物车</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 图书3 -->
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="https://images.unsplash.com/photo-1589998059171-988d887df646?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Python数据分析">
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-title">Python数据分析</h3>
+                        <p class="book-author">作者: 王芳</p>
+                        <p class="book-description">使用Python进行数据分析的实用指南，包含大量真实案例和代码示例。</p>
+                        <div class="book-footer">
+                            <span class="book-price">¥52.00</span>
+                            <button class="add-to-cart">加入购物车</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 图书4 -->
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="https://images.unsplash.com/photo-1531346878377-a5be20888e57?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="机器学习实战">
+                        <span class="book-badge">新书</span>
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-title">机器学习实战</h3>
+                        <p class="book-author">作者: 刘强</p>
+                        <p class="book-description">从理论到实践，全面讲解机器学习算法与应用，适合初学者和专业人士。</p>
+                        <div class="book-footer">
+                            <span class="book-price">¥59.90</span>
+                            <button class="add-to-cart">加入购物车</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 畅销图书 -->
+        <section>
+            <div class="section-title">
+                <h2>畅销图书</h2>
+                <p>最受读者欢迎的图书，品质保证，值得信赖</p>
+            </div>
+            
+            <div class="books-grid">
+                <!-- 图书5 -->
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="https://images.unsplash.com/photo-1600189261867-30e5ffe7b8da?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Vue.js实战">
+                        <span class="book-badge">畅销</span>
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-title">Vue.js实战</h3>
+                        <p class="book-author">作者: 陈明</p>
+                        <p class="book-description">全面讲解Vue.js框架的核心概念与实战技巧，包含大量实用案例。</p>
+                        <div class="book-footer">
+                            <span class="book-price">¥58.00</span>
+                            <button class="add-to-cart">加入购物车</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 图书6 -->
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="React Native开发">
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-title">React Native开发</h3>
+                        <p class="book-author">作者: 赵伟</p>
+                        <p class="book-description">使用React Native构建跨平台移动应用的完整指南，包含最佳实践。</p>
+                        <div class="book-footer">
+                            <span class="book-price">¥62.50</span>
+                            <button class="add-to-cart">加入购物车</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 图书7 -->
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="CSS权威指南">
+                        <span class="book-badge">经典</span>
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-title">CSS权威指南</h3>
+                        <p class="book-author">作者: 王芳</p>
+                        <p class="book-description">全面讲解CSS技术的权威著作，涵盖CSS3最新特性与实用技巧。</p>
+                        <div class="book-footer">
+                            <span class="book-price">¥52.00</span>
+                            <button class="add-to-cart">加入购物车</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 图书8 -->
+                <div class="book-card">
+                    <div class="book-cover">
+                        <img src="https://images.unsplash.com/photo-1541963463532-d68292c34b19?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="数据结构与算法">
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-title">数据结构与算法</h3>
+                        <p class="book-author">作者: 李明</p>
+                        <p class="book-description">计算机科学基础课程，详细讲解常用数据结构与算法实现。</p>
+                        <div class="book-footer">
+                            <span class="book-price">¥49.90</span>
+                            <button class="add-to-cart">加入购物车</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 特色服务 -->
+        <section>
+            <div class="section-title">
+                <h2>我们的特色</h2>
+                <p>为您提供优质的购书体验和阅读服务</p>
+            </div>
+            
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">🚚</div>
+                    <h3 class="feature-title">快速配送</h3>
+                    <p class="feature-description">全国范围内24小时内发货，大城市当日送达，让您尽快享受阅读乐趣。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h3 class="feature-title">优惠价格</h3>
+                    <p class="feature-description">所有图书均以低于市场价的价格销售，定期举办促销活动，更多优惠等您来享。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3 class="feature-title">正版保证</h3>
+                    <p class="feature-description">所有图书均为正版，品质保证，让您享受最佳阅读体验。</p>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>关于我们</h3>
+                    <ul>
+                        <li><a href="#">公司简介</a></li>
+                        <li><a href="#">发展历程</a></li>
+                        <li><a href="#">企业文化</a></li>
+                        <li><a href="#">联系我们</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>客户服务</h3>
+                    <ul>
+                        <li><a href="#">购物指南</a></li>
+                        <li><a href="#">配送方式</a></li>
+                        <li><a href="#">支付方式</a></li>
+                        <li><a href="#">售后服务</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>法律信息</h3>
+                    <ul>
+                        <li><a href="#">隐私政策</a></li>
+                        <li><a href="#">服务条款</a></li>
+                        <li><a href="#">版权声明</a></li>
+                        <li><a href="#">法律声明</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>关注我们</h3>
+                    <ul>
+                        <li><a href="#">微信公众号</a></li>
+                        <li><a href="#">微博</a></li>
+                        <li><a href="#">抖音</a></li>
+                        <li><a href="#">小红书</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>© 2025 精品书苑 版权所有 | ICP备案号: 京ICP备12345678号</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // 为所有"加入购物车"按钮添加点击事件
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', function() {
+                // 获取图书信息
+                const bookCard = this.closest('.book-card');
+                const title = bookCard.querySelector('.book-title').textContent;
+                const price = bookCard.querySelector('.book-price').textContent;
+                
+                // 模拟添加到购物车
+                alert(`已将《${title}》添加到购物车\n价格: ${price}`);
+                
+                // 可以在这里添加实际的购物车逻辑
+            });
+        });
+    </script>
+</body>
+</html>
